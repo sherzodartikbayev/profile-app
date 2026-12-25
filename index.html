@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile app</title>
+
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        padding: 50px;
+        font-family: sans-serif;
+      }
+
+      button {
+        padding: 10px 20px;
+      }
+
+      .title {
+        margin-bottom: 10px;
+      }
+
+      .img {
+        margin-bottom: 20px;
+      }
+
+      .input-box {
+        max-width: 300px;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 15px;
+      }
+
+      .input-box input {
+        padding: 8px 10px;
+        outline: none;
+        font-size: 16px;
+      }
+
+      .update-form {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="title">Profile</h1>
+
+    <div class="img">
+      <img
+        src="https://imgs.search.brave.com/8q0UFmGilyPKCXxKdWiFtTnUgbolAcueAH3kQDYIOJY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/cGl4YWJheS5jb20v/cGhvdG8vMjAyNi8w/OC8yNi8xNS80NC9r/X21pY2hlbHMtYWxw/cy0xMDQ0NTU1NV8x/OTIwX183YjQ0ZWNl/YzMzLmpwZw"
+        alt="Nature"
+        width="500"
+      />
+    </div>
+
+    <div class="profile">
+      <p>Name: <strong id="displayName"></strong></p>
+      <p>Email: <strong id="displayEmail"></strong></p>
+      <p>Hobbies: <strong id="displayHobbies"></strong></p>
+
+      <br />
+
+      <button class="update-btn">Edit</button>
+    </div>
+
+    <form class="update-form">
+      <div class="input-box">
+        <label for="name">Name:</label>
+        <input id="name" type="text" placeholder="Sherzod Artikbayev" />
+      </div>
+
+      <div class="input-box">
+        <label for="email">Email:</label>
+        <input id="email" type="text" placeholder="info@sherzods.uz" />
+      </div>
+
+      <div class="input-box">
+        <label for="hobbies">Hobbies:</label>
+        <input
+          id="hobbies"
+          type="text"
+          placeholder="Football, Hiking, Travelling..."
+        />
+      </div>
+
+      <button>Save</button>
+    </form>
+
+    <script>
+      const updateBtn = document.querySelector(".update-btn");
+      const updateForm = document.querySelector(".update-form");
+      const profile = document.querySelector(".profile");
+
+      const displayName = document.querySelector("#displayName");
+      const displayEmail = document.querySelector("#displayEmail");
+      const displayHobbies = document.querySelector("#displayHobbies");
+
+      const nameInput = document.querySelector("#name");
+      const emailInput = document.querySelector("#email");
+      const hobbiesInput = document.querySelector("#hobbies");
+
+      updateBtn.addEventListener("click", () => {
+        nameInput.value = displayName.textContent;
+        emailInput.value = displayEmail.textContent;
+        hobbiesInput.value = displayHobbies.textContent;
+
+        updateForm.style.display = "block";
+        profile.style.display = "none";
+      });
+
+      updateForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          hobbies: hobbiesInput.value.trim(),
+        };
+
+        try {
+          const res = await fetch("/api/profile", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          renderProfile(data);
+
+          updateForm.style.display = "none";
+          profile.style.display = "block";
+        } catch (error) {
+          console.log(error);
+        }
+      });
+
+      function renderProfile(data) {
+        displayName.textContent = data.name;
+        displayEmail.textContent = data.email;
+        displayHobbies.textContent = data.hobbies;
+      }
+
+      async function getProfile() {
+        try {
+          const res = await fetch("/api/profile");
+          const data = await res.json();
+          renderProfile(data);
+        } catch (error) {
+          console.log(error);
+        }
+      }
+
+      getProfile();
+    </script>
+  </body>
+</html>
